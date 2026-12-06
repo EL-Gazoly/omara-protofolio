@@ -43,7 +43,20 @@ export function HeroVisual() {
   return (
     <div className="relative h-full w-full">
       {mode === "full" || mode === "lite" ? (
-        <HeroScene particleCount={mode === "lite" ? 140 : 380} />
+        <>
+          <HeroScene particleCount={mode === "lite" ? 140 : 380} />
+          {/* tap target over the phone; the canvas itself ignores pointer events */}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("hero:next-app"))}
+            aria-label="Show the next app on the phone"
+            className="group absolute inset-x-[25%] inset-y-[12%] cursor-pointer rounded-[3rem] focus-visible:ring-3 focus-visible:ring-burnt-orange/60 focus-visible:outline-none"
+          >
+            <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-beige-gray bg-warm-white/90 px-3 py-1 font-mono text-xs whitespace-nowrap text-stone-gray opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+              Tap to switch app →
+            </span>
+          </button>
+        </>
       ) : (
         <PhoneFallback />
       )}

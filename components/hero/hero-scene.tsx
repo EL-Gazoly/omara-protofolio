@@ -253,11 +253,20 @@ export default function HeroScene({ particleCount = 380 }: { particleCount?: num
     scene.add(phone);
 
     // orbiting accent ring
+    const RING_RADIUS = 2.45;
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.7, 0.025, 8, 120),
+      new THREE.TorusGeometry(RING_RADIUS, 0.025, 8, 160),
       new THREE.MeshBasicMaterial({ color: C.orange, transparent: true, opacity: 0.55 }),
     );
+    // tilted like a planet's orbit, centred on the phone
     ring.rotation.set(1.25, 0.2, 0);
+    // small dot riding the ring; spinning the ring around its own axis carries it along
+    const satellite = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 16, 16),
+      new THREE.MeshBasicMaterial({ color: C.orange }),
+    );
+    satellite.position.set(RING_RADIUS, 0, 0);
+    ring.add(satellite);
     scene.add(ring);
 
     // particles
@@ -291,6 +300,16 @@ export default function HeroScene({ particleCount = 380 }: { particleCount?: num
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
+    // "hero:next-app" (fired by the hero's tap target) jumps straight into the next slide
+    let screenOffset = 0;
+    const onNext = () => {
+      const now = (performance.now() - startTime) / 1000 + screenOffset;
+      const local = now % SLIDE_EVERY;
+      const transitionStart = SLIDE_EVERY - SLIDE_TIME;
+      if (local < transitionStart) screenOffset += transitionStart - local;
+    };
+    window.addEventListener("hero:next-app", onNext);
+
     // the phone turns and lifts as the hero scrolls away
     let scroll = 0;
     const onScroll = () => {
@@ -299,11 +318,21 @@ export default function HeroScene({ particleCount = 380 }: { particleCount?: num
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // Pull the camera back on narrow canvases so the ring (plus a margin) is never clipped.
+    const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const fitCamera = (aspect: number) => {
+      // The orbit's left/right ends sit ~0.5 units nearer the camera (y-tilt), so add that back.
+      const need = RING_RADIUS + 0.35;
+      camera.position.z = Math.max(9, need / (halfFov * Math.min(1, aspect)) + 0.5);
+    };
+    fitCamera(camera.aspect);
+
     const onResize = () => {
       const { clientWidth: w, clientHeight: h } = mount;
       if (!w || !h) return;
       renderer.setSize(w, h);
       camera.aspect = w / h;
+      fitCamera(camera.aspect);
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(onResize);
@@ -329,12 +358,12 @@ export default function HeroScene({ particleCount = 380 }: { particleCount?: num
       phone.position.y = Math.sin(t * 0.9) * 0.12 + scroll * 0.6;
       phone.rotation.y += (-0.35 + pointer.x * 0.25 + scroll * 1.4 - phone.rotation.y) * 0.08;
       phone.rotation.x += (-0.08 + pointer.y * 0.15 - phone.rotation.x) * 0.05;
-      ring.rotation.z = t * 0.15;
+      ring.rotation.z = t * 0.6;
       points.rotation.y = t * 0.03;
 
       // redraw the screen texture at ~20fps; it doesn't need 60
       if (t - lastScreen > 0.05) {
-        drawScreen(ctx, t);
+        drawScreen(ctx, t + screenOffset);
         texture.needsUpdate = true;
         lastScreen = t;
       }
@@ -350,6 +379,7 @@ export default function HeroScene({ particleCount = 380 }: { particleCount?: num
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hero:next-app", onNext);
       document.removeEventListener("visibilitychange", onVisibility);
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
