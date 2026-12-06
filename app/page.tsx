@@ -7,6 +7,7 @@ import { Projects } from "@/components/sections/projects";
 import { Skills } from "@/components/sections/skills";
 import { Marquee } from "@/components/sections/marquee";
 import { Impact } from "@/components/sections/impact";
+import { Playground } from "@/components/sections/playground";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <Skills />
       <Experience />
       <Projects />
+      <Playground />
       <Education />
       <Contact />
     </main>
