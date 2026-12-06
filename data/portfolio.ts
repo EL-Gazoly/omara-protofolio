@@ -36,12 +36,21 @@ export type SmallProject = {
   image: { src: string; alt: string };
 };
 
+/**
+ * The site's public URL, used for SEO and link previews (WhatsApp, LinkedIn, X need absolute image URLs).
+ * Set NEXT_PUBLIC_SITE_URL to your domain; on Vercel it falls back to the project's production domain.
+ */
+function siteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "http://localhost:3000";
+}
+
 export const site = {
-  /** Change to the real domain once you have one; used for SEO and Open Graph. */
-  url: "https://mostafaomara.dev",
-  title: "Mostafa Omara — Flutter Developer",
+  url: siteUrl(),
+  title: "Mostafa Omara | Flutter Developer (Flutter, Dart, BLoC)",
   description:
-    "Flutter developer in Giza, Egypt, building mobile and web apps for bookings, payments, fleets, and real-time updates — from architecture to Google Play release.",
+    "Flutter developer building mobile and web apps for bookings, payments, and fleets. Cut floor-plan data calls by 90%, built SAN's customer app from scratch, and shipped 3 apps to Google Play. Open to Flutter roles and relocation.",
 };
 
 export const profile = {
