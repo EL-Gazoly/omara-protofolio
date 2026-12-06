@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { Reveal, RevealItem } from "@/components/motion/reveal";
 import { SectionHeading } from "./section-heading";
+import { ScrubText } from "@/components/motion/scrub-text";
 
 export function About() {
   return (
@@ -9,9 +10,10 @@ export function About() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="about-title" eyebrow="About" title="From requirements to the store listing." />
         <Reveal className="grid gap-10 md:grid-cols-[2fr_1fr]">
-          <RevealItem>
-            <p className="text-xl leading-relaxed text-pretty md:text-2xl">{profile.about.join(" ")}</p>
-          </RevealItem>
+          <ScrubText
+            text={profile.about.join(" ")}
+            className="text-2xl leading-snug font-medium tracking-tight text-pretty md:text-4xl md:leading-tight"
+          />
           <RevealItem as="div">
             <ul className="space-y-3 border-l-2 border-burnt-orange pl-5 text-stone-gray">
               {profile.facts.map((f, i) => (
