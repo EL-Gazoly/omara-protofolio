@@ -5,6 +5,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { MenuIcon } from "lucide-react";
 
 import { Logo } from "@/components/logo";
+import { CommandTrigger } from "@/components/command/command-trigger";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { contact, nav, profile } from "@/data/portfolio";
@@ -26,7 +27,7 @@ export function Navbar() {
           {profile.name}
         </Link>
 
-        <ul className="hidden items-center gap-7 md:flex">
+        <ul className="hidden items-center gap-7 lg:flex">
           {nav.map((link) => (
             <li key={link.href}>
               <a
@@ -37,6 +38,9 @@ export function Navbar() {
               </a>
             </li>
           ))}
+          <li>
+            <CommandTrigger />
+          </li>
           <li>
             <a
               href={contact.cvUrl}
@@ -51,7 +55,7 @@ export function Navbar() {
 
         <Sheet>
           <SheetTrigger
-            render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" />}
+            render={<Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" />}
           >
             <MenuIcon />
           </SheetTrigger>

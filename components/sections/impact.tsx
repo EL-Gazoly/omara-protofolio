@@ -4,7 +4,7 @@ import { Reveal, RevealItem } from "@/components/motion/reveal";
 
 export function Impact() {
   return (
-    <section aria-labelledby="impact-title" className="px-6 py-24 md:py-32">
+    <section aria-labelledby="impact-title" id="impact" className="scroll-mt-20 px-6 py-24 md:py-32">
       <div className="mx-auto max-w-6xl">
         <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <RevealItem>
