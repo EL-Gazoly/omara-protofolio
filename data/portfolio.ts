@@ -89,6 +89,7 @@ export const contact = {
     { label: "WhatsApp", href: "https://wa.me/201026848727" },
   ] satisfies Link[],
   heading: "Let's build your next app.",
+  wordmark: "Mostafa Omara",
   line: "I'm open to full-time Flutter roles, remote or on-site, and to relocation.",
 };
 

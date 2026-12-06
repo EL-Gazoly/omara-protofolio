@@ -1,13 +1,28 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Download, Mail } from "lucide-react";
 import { contact } from "@/data/portfolio";
 import { Reveal, RevealItem } from "@/components/motion/reveal";
 
 export function Contact() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  // The dark panel opens like a curtain as it scrolls in.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 25%"] });
+  const inset = useTransform(scrollYProgress, [0, 1], [7, 0]);
+  const round = useTransform(scrollYProgress, [0, 1], [48, 0]);
+  const clipPath = useTransform([inset, round], ([i, r]) => `inset(0 ${i}% 0 ${i}% round ${r}px ${r}px 0 0)`);
+
   return (
-    <section aria-labelledby="contact-title" id="contact" className="scroll-mt-20 bg-charcoal px-6 py-24 text-warm-white md:py-32">
+    <motion.section
+      ref={ref}
+      style={reduce ? undefined : { clipPath }}
+      aria-labelledby="contact-title"
+      id="contact"
+      className="relative scroll-mt-20 overflow-hidden bg-charcoal px-6 py-24 text-warm-white md:py-32"
+    >
       <Reveal className="mx-auto max-w-6xl">
         <RevealItem>
           <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-sand">Contact</p>
@@ -65,6 +80,12 @@ export function Contact() {
           </ul>
         </RevealItem>
       </Reveal>
-    </section>
+      {/* oversized decorative wordmark, drawn via CSS content so it isn't read or audited as text */}
+      <div
+        aria-hidden="true"
+        data-wordmark={contact.wordmark}
+        className="pointer-events-none mt-20 -mb-8 text-center text-[12.5vw] leading-none font-semibold tracking-tighter whitespace-nowrap text-warm-white/[0.06] select-none after:content-[attr(data-wordmark)] md:-mb-14"
+      />
+    </motion.section>
   );
 }
